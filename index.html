@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoneyPilot</title>
+    <link rel="stylesheet" href="/assets/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="shortcut icon" href="/assets/img/wealth.png" type="image/x-icon">
+</head>
+<body>
+
+<div id="sidebar-overlay"></div>
+
+    <!-- ===== SIDEBAR ===== -->
+    <nav id="sidebar">
+    <div class="sidebar-logo">
+        <div class="logo-mark"><img src="/assets/img/wealth.png" width="28px" alt=""></div>
+        <div class="logo-text">
+        <strong>MoneyPilot</strong>
+        <span>PERSONAL FINANCE</span>
+        </div>
+    </div>
+
+    <div class="sidebar-nav">
+        <div class="nav-group-label">Overview</div>
+        <div class="nav-item active" data-page="dashboard"><i class="bi bi-grid-1x2-fill"></i> Dashboard</div>
+        <div class="nav-item" data-page="timeline"><i class="bi bi-calendar3"></i> Daily Timeline</div>
+
+        <div class="nav-group-label">Budget</div>
+        <div class="nav-item" data-page="weekly"><i class="bi bi-calendar-week-fill"></i> Weekly Budget</div>
+        <div class="nav-item" data-page="monthly"><i class="bi bi-calendar-month-fill"></i> Monthly Plan</div>
+
+        <div class="nav-group-label">Money</div>
+        <div class="nav-item" data-page="income"><i class="bi bi-arrow-down-circle-fill"></i> Income</div>
+        <div class="nav-item" data-page="goals"><i class="bi bi-trophy-fill"></i> Savings Goals</div>
+
+        <div class="nav-group-label">Reports</div>
+        <div class="nav-item" data-page="analytics"><i class="bi bi-graph-up-arrow"></i> Analytics</div>
+        <div class="nav-item" data-page="reports"><i class="bi bi-file-bar-graph-fill"></i> Reports</div>
+
+        <div class="nav-group-label">System</div>
+        <div class="nav-item" data-page="settings"><i class="bi bi-gear-fill"></i> Settings</div>
+    </div>
+
+    <div class="sidebar-bottom">
+        <div class="sidebar-balance-card">
+        <div class="sidebar-balance-label">NET BALANCE</div>
+        <div class="sidebar-balance-val" id="sidebar-balance">$0.00</div>
+        <div class="sidebar-balance-sub">This month</div>
+        </div>
+    </div>
+    </nav>
+
+    <!-- ===== MAIN ===== -->
+    <div id="main">
+    <div class="topbar">
+        <div class="topbar-left">
+        <button class="btn-icon" id="sidebar-toggle" style="display:none"><i class="bi bi-list"></i></button>
+        <div>
+            <div class="topbar-title" id="page-title">Dashboard</div>
+            <div class="topbar-subtitle" id="topbar-date"></div>
+        </div>
+        </div>
+        <div class="topbar-right">
+        <button class="btn btn-gold" id="quick-add-btn"><i class="bi bi-plus-lg"></i> Add Expense</button>
+        <button class="btn-icon" onclick="toggleTheme()"><i class="bi bi-moon-stars-fill" id="theme-icon"></i></button>
+        </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div class="page-content active" id="page-dashboard">
+        <div class="g21 mb24">
+        <div class="hero-card">
+            <div class="hero-eyebrow"><i class="bi bi-wallet2"></i>&nbsp; NET BALANCE</div>
+            <div class="hero-balance" id="hero-bal"><span class="currency">$</span><span id="hero-bal-num">0.00</span></div>
+            <div class="hero-sub" id="hero-bal-sub">No data yet — add your income & expenses to begin</div>
+            <div class="hero-divider"></div>
+            <div class="hero-metrics">
+            <div>
+                <div class="hero-metric-label">INCOME THIS MONTH</div>
+                <div class="hero-metric-val income" id="hero-income">$0.00</div>
+            </div>
+            <div>
+                <div class="hero-metric-label">EXPENSES THIS MONTH</div>
+                <div class="hero-metric-val expense" id="hero-expense">$0.00</div>
+            </div>
+            </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:16px;">
+            <div class="stat-card gold">
+            <div class="stat-icon gold"><i class="bi bi-percent"></i></div>
+            <div class="stat-label">Savings Rate</div>
+            <div class="stat-value tg" id="dash-rate">0%</div>
+            <div class="stat-sub">Of monthly income</div>
+            </div>
+            <div class="stat-card green">
+            <div class="stat-icon green"><i class="bi bi-trophy-fill"></i></div>
+            <div class="stat-label">Goal Progress</div>
+            <div class="stat-value ts" id="dash-goal-pct">0%</div>
+            <div class="stat-sub">Avg. across all goals</div>
+            </div>
+        </div>
+        </div>
+
+        <div class="g2 mb24">
+        <div class="card">
+            <div class="df aic jb mb16">
+            <div class="card-title">Spending Trend</div>
+            <span class="chip chip-blue fs11">Last 30 days</span>
+            </div>
+            <div class="chart-box"><canvas id="chart-trend"></canvas></div>
+        </div>
+        <div class="card">
+            <div class="df aic jb mb16">
+            <div class="card-title">Category Breakdown</div>
+            <span class="chip chip-gold fs11">This month</span>
+            </div>
+            <div class="chart-box"><canvas id="chart-cat"></canvas></div>
+        </div>
+        </div>
+
+        <div class="card">
+        <div class="df aic jb mb20">
+            <div class="card-title">Recent Transactions</div>
+            <button class="btn btn-outline btn-sm" onclick="navigate('timeline')"><i class="bi bi-arrow-right"></i> View All</button>
+        </div>
+        <div id="recent-list"></div>
+        </div>
+    </div>
+
+    <!-- TIMELINE -->
+    <div class="page-content" id="page-timeline">
+        <div class="section-hd">
+        <div>
+            <div class="section-title">Daily Timeline</div>
+            <div class="section-sub">Track expenses organized by time of day</div>
+        </div>
+        <div class="df g10 aic">
+            <input type="date" class="form-input" id="tl-date-filter" style="width:168px;padding:11px 14px;">
+            <button class="btn btn-gold" id="tl-add-btn"><i class="bi bi-plus-lg"></i> Add Expense</button>
+        </div>
+        </div>
+        <div id="timeline-container"></div>
+    </div>
+
+    <!-- WEEKLY -->
+    <div class="page-content" id="page-weekly">
+        <div class="section-hd">
+        <div><div class="section-title">Weekly Budget</div><div class="section-sub">Track spending day by day</div></div>
+        <button class="btn btn-gold" id="week-add-btn"><i class="bi bi-plus-lg"></i> Add Week</button>
+        </div>
+        <div class="g3 mb24" id="weekly-stats"></div>
+        <div class="card" style="padding:0;overflow:hidden;">
+        <div class="tbl-wrap" style="border:none;border-radius:0;">
+            <table>
+            <thead><tr><th>Week</th><th>Budget</th><th>Target Save</th><th>Spent</th><th>Remaining</th><th>Progress</th><th>Actions</th></tr></thead>
+            <tbody id="weekly-tbody"></tbody>
+            </table>
+        </div>
+        </div>
+    </div>
+
+    <!-- MONTHLY -->
+    <div class="page-content" id="page-monthly">
+        <div class="section-hd">
+        <div><div class="section-title">Monthly Plan</div><div class="section-sub">Set and track your monthly budgets</div></div>
+        </div>
+        <div class="g4 mb24" id="monthly-stats"></div>
+        <div class="g3" id="monthly-grid"></div>
+    </div>
+
+    <!-- INCOME -->
+    <div class="page-content" id="page-income">
+        <div class="section-hd">
+        <div><div class="section-title">Income</div><div class="section-sub">Track all your income sources</div></div>
+        <button class="btn btn-gold" id="inc-add-btn"><i class="bi bi-plus-lg"></i> Add Income</button>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden;">
+        <div style="padding:20px 24px 0;">
+            <input type="text" class="form-input" id="income-search" placeholder="🔍  Search income..." style="max-width:320px;" oninput="renderIncome()">
+        </div>
+        <div class="tbl-wrap" style="border:none;border-radius:0;margin-top:12px;">
+            <table><thead><tr><th>Date</th><th>Source</th><th>Amount</th><th>Description</th><th>Actions</th></tr></thead><tbody id="income-tbody"></tbody></table>
+        </div>
+        </div>
+    </div>
+
+    <!-- GOALS -->
+    <div class="page-content" id="page-goals">
+        <div class="section-hd">
+        <div><div class="section-title">Savings Goals</div><div class="section-sub">Visualize and chase your financial targets</div></div>
+        <button class="btn btn-gold" id="goal-add-btn"><i class="bi bi-plus-lg"></i> New Goal</button>
+        </div>
+        <div class="g3" id="goals-grid"></div>
+    </div>
+
+    <!-- ANALYTICS -->
+    <div class="page-content" id="page-analytics">
+        <div class="section-hd"><div class="section-title">Analytics</div></div>
+        <div class="g2 mb24">
+        <div class="card"><div class="df aic jb mb16"><div class="card-title">Monthly Spending</div><span class="chip chip-gold fs11">This year</span></div><div class="chart-box"><canvas id="chart-ms"></canvas></div></div>
+        <div class="card"><div class="df aic jb mb16"><div class="card-title">Income vs Expenses</div><span class="chip chip-green fs11">Monthly</span></div><div class="chart-box"><canvas id="chart-ie"></canvas></div></div>
+        </div>
+        <div class="g2">
+        <div class="card"><div class="card-title mb16">Category Breakdown</div><div class="chart-box"><canvas id="chart-cf"></canvas></div></div>
+        <div class="card"><div class="card-title mb16">Yearly Overview</div><div class="chart-box"><canvas id="chart-yr"></canvas></div></div>
+        </div>
+    </div>
+
+    <!-- REPORTS -->
+    <div class="page-content" id="page-reports">
+        <div class="section-hd"><div class="section-title">Reports</div></div>
+        <div class="g4 mb24" id="report-stats"></div>
+        <div class="g2 mb24">
+        <div class="card" id="report-health"></div>
+        <div class="card" id="report-topcat"></div>
+        </div>
+        <div class="card">
+        <div class="card-title mb16">Export Data</div>
+        <div class="df g10">
+            <button class="btn btn-gold" onclick="exportJSON()"><i class="bi bi-download"></i> Export JSON</button>
+            <button class="btn btn-outline" onclick="exportCSV()"><i class="bi bi-file-earmark-spreadsheet"></i> Export CSV</button>
+        </div>
+        </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="page-content" id="page-settings">
+        <div class="section-hd"><div class="section-title">Settings</div></div>
+        <div class="g2">
+        <div class="card">
+            <div class="fs16 fw8 mb20">Preferences</div>
+            <div class="settings-row">
+            <div><div class="settings-label">Currency</div><div class="settings-desc">Symbol used throughout the app</div></div>
+            <div class="select-wrap" style="width:150px;">
+                <select class="form-input" id="set-currency" onchange="saveSetting('currency',this.value)">
+                <option value="$">$ US Dollar</option>
+                <option value="USD ">USD</option>
+                <option value="KHR ">KHR Riel</option>
+                <option value="€">€ Euro</option>
+                <option value="£">£ Pound</option>
+                </select>
+            </div>
+            </div>
+            <div class="settings-row">
+            <div><div class="settings-label">Week Starts On</div><div class="settings-desc">First day of your week</div></div>
+            <div class="select-wrap" style="width:150px;">
+                <select class="form-input" id="set-weekstart" onchange="saveSetting('weekStart',this.value)">
+                <option value="Monday">Monday</option>
+                <option value="Sunday">Sunday</option>
+                </select>
+            </div>
+            </div>
+            <div class="settings-row">
+            <div><div class="settings-label">Dark Mode</div><div class="settings-desc">Switch between light and dark themes</div></div>
+            <div class="toggle" id="theme-toggle-set" onclick="toggleTheme()"></div>
+            </div>
+        </div>
+        <div>
+            <div class="card mb20">
+            <div class="fs16 fw8 mb20">Data Management</div>
+            <div class="settings-row">
+                <div><div class="settings-label">Export Data</div><div class="settings-desc">Download a full JSON backup</div></div>
+                <button class="btn btn-outline btn-sm" onclick="exportJSON()"><i class="bi bi-download"></i> Export</button>
+            </div>
+            <div class="settings-row">
+                <div><div class="settings-label">Import Data</div><div class="settings-desc">Restore from JSON backup</div></div>
+                <button class="btn btn-outline btn-sm" onclick="document.getElementById('import-file').click()"><i class="bi bi-upload"></i> Import</button>
+            </div>
+            <input type="file" id="import-file" accept=".json" style="display:none" onchange="importJSON(event)">
+            <div class="settings-row">
+                <div><div class="settings-label">Reset All Data</div><div class="settings-desc text-danger" style="color:var(--danger)">This cannot be undone!</div></div>
+                <button class="btn btn-danger btn-sm" onclick="confirmReset()"><i class="bi bi-trash3"></i> Reset</button>
+            </div>
+            </div>
+            <div class="card">
+            <div class="fs16 fw8 mb16">Storage</div>
+            <div id="storage-info"></div>
+            </div>
+        </div>
+        </div>
+    </div>
+    </div>
+
+    <!-- ==============================
+        MODALS
+        ============================== -->
+
+    <!-- EXPENSE MODAL -->
+    <div class="modal-overlay" id="modal-expense">
+    <div class="modal-box">
+        <div class="modal-header">
+        <div class="modal-title" id="expense-modal-title">Add Expense</div>
+        <button class="modal-close" data-close="modal-expense"><i class="bi bi-x"></i></button>
+        </div>
+        <input type="hidden" id="e-id">
+        <div class="form-row form-row-2 mb16">
+        <div class="form-group">
+            <label class="form-label">Amount *</label>
+            <input type="number" class="form-input" id="e-amount" placeholder="0.00" min="0" step="0.01">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Category *</label>
+            <div class="select-wrap"><select class="form-input" id="e-category"></select></div>
+        </div>
+        </div>
+        <div class="form-group mb16">
+        <label class="form-label">Description</label>
+        <input type="text" class="form-input" id="e-desc" placeholder="What did you spend on?">
+        </div>
+        <div class="form-row form-row-2 mb16">
+        <div class="form-group">
+            <label class="form-label">Date *</label>
+            <input type="date" class="form-input" id="e-date">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Time</label>
+            <input type="time" class="form-input" id="e-time">
+        </div>
+        </div>
+        <div class="form-row form-row-2 mb16">
+        <div class="form-group">
+            <label class="form-label">Session</label>
+            <div class="select-wrap">
+            <select class="form-input" id="e-session">
+                <option value="morning">🌅 Morning (5am–12pm)</option>
+                <option value="afternoon">☀️ Afternoon (12pm–6pm)</option>
+                <option value="evening">🌙 Evening (6pm–12am)</option>
+            </select>
+            </div>
+        </div>
+        <div class="form-group">
+            <label class="form-label">Payment Method</label>
+            <div class="select-wrap">
+            <select class="form-input" id="e-method">
+                <option>Cash</option><option>Card</option><option>Mobile Pay</option><option>Bank Transfer</option><option>Other</option>
+            </select>
+            </div>
+        </div>
+        </div>
+        <div class="form-group mb16">
+        <label class="form-label">Notes</label>
+        <input type="text" class="form-input" id="e-notes" placeholder="Any additional notes...">
+        </div>
+        <div class="form-group mb4">
+        <label class="form-label">Receipt (optional)</label>
+        <input type="file" class="form-input" id="e-receipt" accept="image/*" onchange="prevReceipt(event)" style="padding:10px 14px;">
+        <img class="img-preview" id="receipt-img" alt="Receipt">
+        </div>
+        <div class="modal-footer">
+        <button class="btn btn-outline" data-close="modal-expense">Cancel</button>
+        <button class="btn btn-gold" onclick="saveExpense()"><i class="bi bi-check-lg"></i> Save Expense</button>
+        </div>
+    </div>
+    </div>
+
+    <!-- INCOME MODAL -->
+    <div class="modal-overlay" id="modal-income">
+    <div class="modal-box modal-sm">
+        <div class="modal-header">
+        <div class="modal-title" id="income-modal-title">Add Income</div>
+        <button class="modal-close" data-close="modal-income"><i class="bi bi-x"></i></button>
+        </div>
+        <input type="hidden" id="i-id">
+        <div class="form-group mb16">
+        <label class="form-label">Amount *</label>
+        <input type="number" class="form-input" id="i-amount" placeholder="0.00" min="0" step="0.01">
+        </div>
+        <div class="form-group mb16">
+        <label class="form-label">Source *</label>
+        <input type="text" class="form-input" id="i-source" placeholder="e.g. Salary, Freelance, Business…">
+        </div>
+        <div class="form-group mb16">
+        <label class="form-label">Date *</label>
+        <input type="date" class="form-input" id="i-date">
+        </div>
+        <div class="form-group mb4">
+        <label class="form-label">Description</label>
+        <input type="text" class="form-input" id="i-desc" placeholder="Optional note">
+        </div>
+        <div class="modal-footer">
+        <button class="btn btn-outline" data-close="modal-income">Cancel</button>
+        <button class="btn btn-success" onclick="saveIncome()"><i class="bi bi-check-lg"></i> Save Income</button>
+        </div>
+    </div>
+    </div>
+
+    <!-- GOAL MODAL -->
+    <div class="modal-overlay" id="modal-goal">
+    <div class="modal-box modal-lg">
+        <div class="modal-header">
+        <div class="modal-title" id="goal-modal-title">New Savings Goal</div>
+        <button class="modal-close" data-close="modal-goal"><i class="bi bi-x"></i></button>
+        </div>
+        <input type="hidden" id="g-id">
+        <div class="g2 mb16">
+        <div>
+            <div class="form-group mb16">
+            <label class="form-label">Goal Name *</label>
+            <input type="text" class="form-input" id="g-name" placeholder="e.g. Buy a Car">
+            </div>
+            <div class="form-row form-row-2 mb16">
+            <div class="form-group">
+                <label class="form-label">Target Amount *</label>
+                <input type="number" class="form-input" id="g-target" placeholder="0.00" min="0" step="0.01">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Already Saved</label>
+                <input type="number" class="form-input" id="g-saved" placeholder="0.00" min="0" step="0.01" value="0">
+            </div>
+            </div>
+            <div class="form-group mb16">
+            <label class="form-label">Deadline (optional)</label>
+            <input type="date" class="form-input" id="g-deadline">
+            </div>
+            <div class="form-group mb16">
+            <label class="form-label">Goal Photo (optional)</label>
+            <input type="file" class="form-input" id="g-photo" accept="image/*" onchange="prevGoalPhoto(event)" style="padding:10px 14px;">
+            <img class="img-preview" id="goal-photo-img" alt="Goal photo">
+            </div>
+            <div class="form-group">
+            <label class="form-label">Selected Icon</label>
+            <div class="df aic g12">
+                <div id="g-icon-prev" style="width:48px;height:48px;border-radius:14px;background:var(--gold);color:#000;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;"><i class="bi bi-star-fill"></i></div>
+                <span class="fs13 tm" id="g-icon-name">bi-star-fill</span>
+            </div>
+            <input type="hidden" id="g-icon" value="bi-star-fill">
+            </div>
+        </div>
+        <div>
+            <div class="form-group">
+            <label class="form-label">Pick an Icon</label>
+            <input type="text" class="form-input mb8" id="icon-search" placeholder="🔍  Search icons…" oninput="filterIcons(this.value)" style="margin-bottom:10px;">
+            <div class="icon-grid" id="icon-grid"></div>
+            </div>
+        </div>
+        </div>
+        <div class="modal-footer">
+        <button class="btn btn-outline" data-close="modal-goal">Cancel</button>
+        <button class="btn btn-gold" onclick="saveGoal()"><i class="bi bi-check-lg"></i> Save Goal</button>
+        </div>
+    </div>
+    </div>
+
+    <!-- DEPOSIT MODAL -->
+    <div class="modal-overlay" id="modal-deposit">
+    <div class="modal-box modal-sm">
+        <div class="modal-header">
+        <div class="modal-title">Deposit to Goal</div>
+        <button class="modal-close" data-close="modal-deposit"><i class="bi bi-x"></i></button>
+        </div>
+        <input type="hidden" id="dep-gid">
+        <div id="dep-info" class="card" style="background:var(--gold-pale);border-color:var(--border-gold);padding:16px 18px;margin-bottom:20px;"></div>
+        <div class="form-group mb4">
+        <label class="form-label">Amount to Deposit *</label>
+        <input type="number" class="form-input" id="dep-amount" placeholder="0.00" min="0" step="0.01">
+        </div>
+        <div class="modal-footer">
+        <button class="btn btn-outline" data-close="modal-deposit">Cancel</button>
+        <button class="btn btn-success" onclick="saveDeposit()"><i class="bi bi-piggy-bank-fill"></i> Deposit</button>
+        </div>
+    </div>
+    </div>
+
+    <!-- WEEK MODAL -->
+    <div class="modal-overlay" id="modal-week">
+    <div class="modal-box modal-sm">
+        <div class="modal-header">
+        <div class="modal-title" id="week-modal-title">Add Week</div>
+        <button class="modal-close" data-close="modal-week"><i class="bi bi-x"></i></button>
+        </div>
+        <input type="hidden" id="w-id">
+        <div class="form-group mb16">
+        <label class="form-label">Week Name *</label>
+        <input type="text" class="form-input" id="w-name" placeholder="e.g. Week 1">
+        </div>
+        <div class="form-row form-row-2 mb16">
+        <div class="form-group">
+            <label class="form-label">Budget *</label>
+            <input type="number" class="form-input" id="w-budget" placeholder="0.00">
+        </div>
+        <div class="form-group">
+            <label class="form-label">Target Save</label>
+            <input type="number" class="form-input" id="w-save" placeholder="0.00">
+        </div>
+        </div>
+        <div class="form-group mb4">
+        <label class="form-label">Notes</label>
+        <input type="text" class="form-input" id="w-notes" placeholder="Optional notes">
+        </div>
+        <div class="modal-footer">
+        <button class="btn btn-outline" data-close="modal-week">Cancel</button>
+        <button class="btn btn-gold" onclick="saveWeek()"><i class="bi bi-check-lg"></i> Save Week</button>
+        </div>
+    </div>
+    </div>
+
+    <!-- CONFIRM MODAL -->
+    <div class="modal-overlay" id="modal-confirm">
+    <div class="modal-box modal-sm">
+        <div class="modal-header" style="border:none;padding-bottom:0;margin-bottom:0;">
+        <div></div>
+        <button class="modal-close" data-close="modal-confirm"><i class="bi bi-x"></i></button>
+        </div>
+        <div class="confirm-box">
+        <div class="confirm-icon-wrap danger" id="conf-icon-wrap"><i class="bi bi-exclamation-triangle-fill" id="conf-icon"></i></div>
+        <div class="confirm-title" id="conf-title">Are you sure?</div>
+        <div class="confirm-msg" id="conf-msg">This action cannot be undone.</div>
+        <div class="confirm-footer">
+            <button class="btn btn-outline" data-close="modal-confirm">Cancel</button>
+            <button class="btn btn-danger" id="conf-ok"><i class="bi bi-trash3"></i> Confirm</button>
+        </div>
+        </div>
+    </div>
+    </div>
+
+    <div id="toast-wrap"></div>
+    <script src="/assets/app.js"></script>
+    </body>
+</html>
